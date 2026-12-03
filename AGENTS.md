@@ -6,6 +6,8 @@
 - **Framework**: NestJS 12 on Express, ESM only (relative imports end in `.js`)
 - **Data**: PostgreSQL 17 through Prisma 7, Redis through `ioredis` (the cache fails open)
 - **Validation**: `class-validator` through a global `ValidationPipe`
+- **Logging**: Winston, always on (console, plus daily rotating files unless `LOG_TO_FILE=false`). Audit log in `audit_logs` and an audit file, `AUDIT_LOG_ENABLED` turns it on or off. Sentry is optional (`ENABLE_SENTRY`)
+- **Security**: Helmet, rate limiting (`@nestjs/throttler`), body size limit, strict CORS, API key guard, production safety checks
 - **Tooling**: Biome, Vitest and Supertest, Docker Compose for local services
 - **Package manager**: pnpm 12, `savePrefix: '~'` in `pnpm-workspace.yaml`, `packageManager` pinned in `package.json`
 
@@ -24,7 +26,7 @@ pnpm test:e2e                         # test/*.e2e-spec.ts, needs the services a
 pnpm check                            # biome check (lint and format)
 
 # Docker image (listens on 8080, applies migrations on start)
-docker build -t nestjs-template . && docker run -p 8080:8080 -e DATABASE_URL=... -e REDIS_URL=... nestjs-template
+docker build -t nestjs-template . && docker run -p 8080:8080 -e API_KEY=... -e ORIGIN=... -e DATABASE_URL=... -e REDIS_URL=... nestjs-template
 ```
 
 CI runs lint, build, unit and API tests, a Docker build, a dependency audit and a secret scan on every pull request. PR titles follow Conventional Commits.
@@ -58,7 +60,9 @@ CI runs lint, build, unit and API tests, a Docker build, a dependency audit and 
 - Routes sit under `/api`, feature routes are versioned (`/api/v1/...`). `GET /api/health` stays unversioned, cheap and free of dependencies, because the Docker `HEALTHCHECK` calls it. Database and Redis checks belong in `/api/health/ready`.
 - Read settings only through `Configuration`, and add each new one to `.env.example`.
 - Controllers stay thin. Business logic and database access live in the service. Validate every body and query with a DTO class. Keep Biome `useImportType` off: Nest dependency injection needs value imports.
-- Never log raw requests, headers or tokens.
+- Never log raw requests, headers or tokens. Log through `LoggerService`, never `console.log`.
+- Every change to data goes through `AuditLogService.recordChange` (see `NotesService`), so it is audited in the same transaction. Do not write to `audit_logs` any other way.
+- New settings for logging, audit or security follow the existing ones in `Configuration` and `.env.example`. A route that must stay open and unlimited (like health) uses `@Public()` and `@SkipThrottle()`.
 - Schema, migrations and the generated client follow `prisma/AGENTS.md`.
 - Tests live beside the source (`*.spec.ts`), API tests in `test/`. Secrets live in `.env*` files, never commit or print them.
 - The Dockerfile installs `pnpm@12.26.0`, which must stay equal to `packageManager`.
@@ -67,6 +71,9 @@ CI runs lint, build, unit and API tests, a Docker build, a dependency audit and 
 
 - pnpm refuses releases younger than a day (`minimumReleaseAge`). Do not add `minimumReleaseAgeExclude` entries: wait a day or pin the previous version.
 - `pnpm-workspace.yaml` holds an `overrides` floor for a vulnerable transitive package (`effect`, pulled in by Prisma). Add an entry when `pnpm audit` flags a transitive package, and drop it once the parent depends on the fixed version.
+- With `NODE_ENV=production` (the Docker image) the app refuses to start unless `API_KEY` is set and `ORIGIN` is not `*`. Never relax `assertSafeForProduction` to make a deploy pass: set the values.
+- `LOG_TO_FILE=true` needs a writable `LOG_DIR` (the Dockerfile makes `/app/logs`). In a read only container set `LOG_TO_FILE=false`: logs and audit lines then go to the console only.
+- Rate limits are per client IP, so set `TRUST_PROXY` correctly behind a proxy, or every client shares the proxy's address.
 - `ioredis` is ESM only: `import { Redis } from 'ioredis'`, not a default import.
 - `pnpm test:e2e` empties the `notes` table in the database `DATABASE_URL` points at.
 

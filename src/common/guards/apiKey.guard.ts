@@ -8,6 +8,7 @@ import {
 import { Reflector } from '@nestjs/core'
 import type { Request } from 'express'
 import { Configuration } from '../../config/configuration.js'
+import { requestContextStorage } from '../context/requestContext.js'
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js'
 
 /**
@@ -28,11 +29,22 @@ export class ApiKeyGuard implements CanActivate {
 			context.getClass(),
 		])
 
-		if (isPublic || !this.config.apiKey) return true
+		if (isPublic) return true
+
+		// The audit log records this as the actor of any change made during the request.
+		const store = requestContextStorage.getStore()
+
+		if (!this.config.apiKey) {
+			if (store) store.actor = 'anonymous'
+
+			return true
+		}
 
 		const sent = context.switchToHttp().getRequest<Request>().header('x-api-key') ?? ''
 
 		if (!this.matches(sent, this.config.apiKey)) throw new UnauthorizedException('Invalid API key.')
+
+		if (store) store.actor = 'api-key'
 
 		return true
 	}

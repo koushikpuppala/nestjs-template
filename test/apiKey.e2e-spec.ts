@@ -1,18 +1,19 @@
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { createApp } from './app.js'
+import { useEnv } from './env.js'
 
 describe('API key (e2e)', () => {
+	const env = useEnv()
 	let app: INestApplication
-	const original = process.env.API_KEY
 
 	beforeAll(async () => {
-		process.env.API_KEY = 'test-key'
+		env.set({ API_KEY: 'test-key' })
 		app = await createApp()
 	})
 
 	afterAll(async () => {
-		process.env.API_KEY = original
+		env.restore()
 		await app.close()
 	})
 

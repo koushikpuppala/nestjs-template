@@ -7,6 +7,7 @@ import { CacheService } from '../../redis/cache.service.js'
 import type { Paginated } from '../../types/api.js'
 import type { CreateNoteDto } from './dto/createNote.dto.js'
 import type { ListNotesQueryDto } from './dto/listNotesQuery.dto.js'
+import { AuditLogService } from '../auditLog/auditLog.service.js'
 import type { UpdateNoteDto } from './dto/updateNote.dto.js'
 
 const CACHE_NAMESPACE = 'notes'
@@ -19,6 +20,7 @@ export class NotesService {
 		private readonly db: DatabaseService,
 		private readonly cache: CacheService,
 		private readonly pagination: PaginationService,
+		private readonly auditLog: AuditLogService,
 	) {}
 
 	/** One page of notes, newest first. Cached in Redis for a minute, and the cache resets on every write. */
@@ -57,8 +59,12 @@ export class NotesService {
 		return note
 	}
 
+	/** Creates a note. The audit log records it (when AUDIT_LOG_ENABLED is on). */
 	async create(dto: CreateNoteDto): Promise<Note> {
-		const note = await this.db.note.create({ data: dto })
+		const note = await this.auditLog.recordChange(
+			tx => tx.note.create({ data: dto }),
+			created => ({ action: 'CREATE', entity: 'note', entityId: created.id, newData: created }),
+		)
 
 		await this.cache.invalidate(CACHE_NAMESPACE)
 
@@ -67,11 +73,27 @@ export class NotesService {
 
 	async update(id: string, dto: UpdateNoteDto): Promise<Note> {
 		try {
-			const note = await this.db.note.update({ where: { id }, data: dto })
+			const { after } = await this.auditLog.recordChange(
+				async tx => {
+					// Read the note first, so the audit log can keep what it looked like before the change.
+					const before = await tx.note.findUnique({ where: { id } })
+
+					if (!before) throw new NotFoundException('Note not found.')
+
+					return { before, after: await tx.note.update({ where: { id }, data: dto }) }
+				},
+				({ before, after }) => ({
+					action: 'UPDATE',
+					entity: 'note',
+					entityId: id,
+					oldData: before,
+					newData: after,
+				}),
+			)
 
 			await this.cache.invalidate(CACHE_NAMESPACE)
 
-			return note
+			return after
 		} catch (error) {
 			throw this.notFoundOr(error)
 		}
@@ -79,7 +101,18 @@ export class NotesService {
 
 	async remove(id: string): Promise<void> {
 		try {
-			await this.db.note.delete({ where: { id } })
+			await this.auditLog.recordChange(
+				async tx => {
+					const before = await tx.note.findUnique({ where: { id } })
+
+					if (!before) throw new NotFoundException('Note not found.')
+
+					await tx.note.delete({ where: { id } })
+
+					return before
+				},
+				before => ({ action: 'DELETE', entity: 'note', entityId: id, oldData: before }),
+			)
 
 			await this.cache.invalidate(CACHE_NAMESPACE)
 		} catch (error) {
