@@ -10,6 +10,10 @@ updates:
       prefix: "deps"
       include: "scope"
     open-pull-requests-limit: 5
+    # The Nest CLI needs TypeScript 6 (see AGENTS.md). Do not propose TypeScript 7 until it supports it.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     labels:
       - "dependencies"
     # Packages that must move together arrive as one pull request, so the lockfile never holds a half
