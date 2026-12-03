@@ -128,12 +128,28 @@ docker run -p 8080:8080 -e DATABASE_URL=postgresql://â€¦ -e REDIS_URL=redis://â€
 
 The container runs `prisma migrate deploy` before it starts. Set `RUN_MIGRATIONS=false` to skip that.
 
+## Releases
+
+Releases are automatic. Every merge to `master` runs [semantic-release](https://semantic-release.gitbook.io), which reads the commit messages and picks the next version:
+
+| Commit or PR title                          | Release                |
+| ------------------------------------------- | ---------------------- |
+| `fix: ...` or `perf: ...`                   | patch (1.2.0 to 1.2.1) |
+| `feat: ...`                                 | minor (1.2.0 to 1.3.0) |
+| `feat!: ...` or a `BREAKING CHANGE:` footer | major (1.2.0 to 2.0.0) |
+| `docs`, `chore`, `ci`, `test`, `refactor`   | no release             |
+
+It then updates `CHANGELOG.md` and the version in `package.json`, tags the commit (`v1.2.0`) and creates a [GitHub Release](https://github.com/koushikpuppala/nestjs-template/releases) with the notes. Pull request titles must follow Conventional Commits (the `PR Title` check enforces it), so the title you write is the release note.
+
+"Use this template" always copies the latest `master`. To start from an older version, download that release's source from the Releases page.
+
 ## After you create a repo from this template
 
 1. Change `name`, `repository`, `bugs` and `author` in `package.json`, and the copyright line in `LICENSE`.
 2. Replace the Notes example with your own feature, or keep it as a reference.
 3. Replace `ApiKeyGuard` with real authentication.
 4. Update `AGENTS.md` so it describes your project.
+5. Remove the release tooling, or keep it for your own project: `release.config.mjs`, `.github/workflows/release.yml`, `CHANGELOG.md`, and the `semantic-release` packages in `package.json`. The workflow only runs in `koushikpuppala/nestjs-template`, so it does nothing in your copy until you change that line.
 
 ## License
 

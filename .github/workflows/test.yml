@@ -34,7 +34,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           CODE=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -vE \
-            '^docs/|^\.(agents|claude)/|\.md$|^\.github/(ISSUE_TEMPLATE|PULL_REQUEST_TEMPLATE)/|^\.github/(FUNDING|dependabot)\.yml$|^\.github/workflows/(pr-title|codeql|dependency-review)\.yml$|^\.github/codeql/' || true)
+            '^docs/|^\.(agents|claude)/|\.md$|^\.github/(ISSUE_TEMPLATE|PULL_REQUEST_TEMPLATE)/|^\.github/(FUNDING|dependabot)\.yml$|^\.github/workflows/(pr-title|codeql|dependency-review|release)\.yml$|^\.github/codeql/' || true)
           if [ -n "$CODE" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
 
   unit:
