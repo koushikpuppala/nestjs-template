@@ -89,7 +89,7 @@ src/
     service/                shared services (paging)
     storage/                file storage example
     utils/                  small pure helpers
-prisma/                     schema, migrations, seed
+prisma/                     schema.prisma (generator, connection), schema/ (one file per model), migrations, seed
 test/                       API tests
 ```
 
@@ -97,7 +97,7 @@ Read `src/modules/notes` first: it is the smallest complete feature (controller 
 
 ## Add your own feature
 
-1. Add a model to `prisma/schema.prisma`, then run `pnpm db:migrate:dev --name add_thing`.
+1. Add a model in its own file, `prisma/schema/thing.prisma` (copy `note.prisma`), then run `pnpm db:migrate:dev --name add_thing`.
 2. Copy `src/modules/notes` to `src/modules/thing` and rename things.
 3. Import the new module in `src/app.module.ts`.
 4. Add tests beside the service and in `test/`.

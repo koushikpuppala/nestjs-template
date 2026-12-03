@@ -4,7 +4,7 @@
 
 - **Language / Runtime**: TypeScript 6 (the Nest CLI does not support 7 yet), Node (pinned in the Dockerfile)
 - **Framework**: NestJS 12 on Express, ESM only (relative imports end in `.js`)
-- **Database**: PostgreSQL 17 through Prisma 7 with the `@prisma/adapter-pg` driver adapter. Schema in `prisma/schema.prisma`
+- **Database**: PostgreSQL 17 through Prisma 7 with the `@prisma/adapter-pg` driver adapter. Schema split into files: `prisma/schema.prisma` (generator and connection) and one file per model in `prisma/schema/`
 - **Cache**: Redis through `ioredis`. The cache fails open: a Redis outage never breaks a request
 - **Validation**: `class-validator` and `class-transformer` through a global `ValidationPipe`
 - **Tooling**: Biome (lint and format), Vitest and Supertest, Docker Compose for local PostgreSQL and Redis
@@ -35,19 +35,19 @@ CI (`.github/workflows/test.yml`) runs lint, build and unit tests, API tests aga
 
 ## Folder map
 
-| Folder                            | Holds                                                                                                                                         |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/main.ts`, `src/bootstrap.ts` | `main.ts` creates the app and listens. `bootstrap.ts` (`configureApp`) sets up everything a request passes through, shared with the e2e tests |
-| `src/app.module.ts`               | root module: infrastructure first, then feature modules                                                                                       |
-| `src/config`                      | `Configuration`: every environment setting, read once and typed                                                                               |
-| `src/database`                    | Prisma client as a provider (`DatabaseService`) and helpers that read Prisma error codes                                                      |
-| `src/redis`                       | `RedisService` (ioredis wrapper) and `CacheService` (`remember`, versioned invalidation)                                                      |
-| `src/modules`                     | one folder per feature: controller, service, module and `dto/`. `notes` is the worked example, `health` has liveness and readiness            |
-| `src/types`                       | every shared type: API response shapes, request context, log entries, Express request fields                                                  |
-| `src/common`                      | shared request plumbing, see below                                                                                                            |
-| `prisma/`                         | `schema.prisma`, `migrations/`, `seed.ts`. Config in `prisma.config.ts`                                                                       |
-| `docker/`                         | `entrypoint.sh`: runs `prisma migrate deploy`, then starts the app                                                                            |
-| `test/`                           | end to end tests that call the real app over HTTP                                                                                             |
+| Folder                            | Holds                                                                                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.ts`, `src/bootstrap.ts` | `main.ts` creates the app and listens. `bootstrap.ts` (`configureApp`) sets up everything a request passes through, shared with the e2e tests            |
+| `src/app.module.ts`               | root module: infrastructure first, then feature modules                                                                                                  |
+| `src/config`                      | `Configuration`: every environment setting, read once and typed                                                                                          |
+| `src/database`                    | Prisma client as a provider (`DatabaseService`) and helpers that read Prisma error codes                                                                 |
+| `src/redis`                       | `RedisService` (ioredis wrapper) and `CacheService` (`remember`, versioned invalidation)                                                                 |
+| `src/modules`                     | one folder per feature: controller, service, module and `dto/`. `notes` is the worked example, `health` has liveness and readiness                       |
+| `src/types`                       | every shared type: API response shapes, request context, log entries, Express request fields                                                             |
+| `src/common`                      | shared request plumbing, see below                                                                                                                       |
+| `prisma/`                         | `schema.prisma` (generator and connection only), `schema/` (one `<model>.prisma` file per model), `migrations/`, `seed.ts`. Config in `prisma.config.ts` |
+| `docker/`                         | `entrypoint.sh`: runs `prisma migrate deploy`, then starts the app                                                                                       |
+| `test/`                           | end to end tests that call the real app over HTTP                                                                                                        |
 
 `src/common` holds: `context` (AsyncLocalStorage for the request id), `decorators` (`@Message`, `@Public`, `@ReqContext`), `filters` (global exception filter), `guards` (API key guard), `interceptors` (response wrapper, request logger), `logger` (`LoggerService`), `middlewares` (request id, request context), `service` (`PaginationService`), `storage` (file storage example) and `utils` (`redact`, `parseTrustProxy`).
 
@@ -62,7 +62,7 @@ CI (`.github/workflows/test.yml`) runs lint, build and unit tests, API tests aga
 
 ## Add a feature
 
-1. Add a model to `prisma/schema.prisma`, then `pnpm db:migrate:dev --name add_<thing>` (this also regenerates the client).
+1. Add a model in its own file, `prisma/schema/<thing>.prisma` (copy `note.prisma`), then `pnpm db:migrate:dev --name add_<thing>` (this also regenerates the client).
 2. Copy `src/modules/notes` to `src/modules/<thing>` and rename. Change the DTOs, the service queries and the controller routes.
 3. Import the new module in `src/app.module.ts`.
 4. Cache lists with `CacheService.remember` and call `invalidate` after every write, as `NotesService` does.
@@ -80,6 +80,7 @@ CI (`.github/workflows/test.yml`) runs lint, build and unit tests, API tests aga
 - Controllers stay thin: read the request, call a service, return data. Business logic and database access live in the service.
 - Validate every body and query with a DTO class. Do not turn `useImportType` on in Biome: Nest dependency injection needs value imports.
 - Never log raw requests, headers or tokens. `LoggerService` redacts known sensitive keys, but pass only what you need.
+- One model per file in `prisma/schema/`, named after the model in kebab case (`project-gallery.prisma`). Keep `schema.prisma` to the generator and datasource. Models follow the `note.prisma` conventions: `uuid(7)` ids with `@db.Uuid`, camelCase fields mapped to snake_case columns with `@map`, and named indexes (`map: "note_created_at_index"`).
 - Database changes go through Prisma migrations. Never edit `src/generated` (rebuilt by `pnpm db:generate`) or a migration that has been applied.
 - Tests live beside the source (`*.spec.ts`); API level tests go in `test/`.
 - Secrets live in `.env*` files, never commit or print them.

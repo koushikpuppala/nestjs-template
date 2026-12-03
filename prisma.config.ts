@@ -14,7 +14,8 @@ const databaseUrl =
 	process.env.DATABASE_URL ?? 'postgresql://unset:unset@localhost:5432/DATABASE_URL_is_not_set'
 
 export default defineConfig({
-	schema: 'prisma/schema.prisma',
+	// A folder: Prisma reads prisma/schema.prisma and every file in prisma/schema/.
+	schema: 'prisma',
 	migrations: { path: 'prisma/migrations', seed: 'tsx prisma/seed.ts' },
 	datasource: { url: databaseUrl },
 })
