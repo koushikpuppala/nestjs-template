@@ -1,20 +1,33 @@
-import { Injectable, type LoggerService as NestLogger } from '@nestjs/common'
+import { mkdirSync } from 'node:fs'
+import { captureException } from '@sentry/nestjs'
+import { Injectable, type LoggerService as NestLogger, type OnModuleDestroy } from '@nestjs/common'
+import winston from 'winston'
+import 'winston-daily-rotate-file'
 import { Configuration } from '../../config/configuration.js'
-import type { LogEntry, LogLevel } from '../../types/logger.js'
+import type { AuditLogLine, LogEntry, LogLevel } from '../../types/logger.js'
 import { getRequestId } from '../context/requestContext.js'
 import { redact } from '../utils/redact.js'
 
-const ORDER: Record<LogLevel, number> = { debug: 0, info: 1, warn: 2, error: 3 }
-
 /**
- * One logger for the whole app, also used for Nest's own messages (see `app.useLogger` in main.ts).
+ * One logger for the whole app, also used for Nest's own messages (see `app.useLogger` in main.ts). It is
+ * always on. Built on Winston:
+ *  - the console gets readable lines in development and one JSON object per line in production,
+ *  - unless LOG_TO_FILE=false, daily rotating files are also written to LOG_DIR:
+ *    application-DATE.log (everything, kept 30 days), error-DATE.log (errors, 30 days) and
+ *    audit-DATE.log (the audit log, 90 days).
  * Every method takes a message and then, in any order: an Error, a context name (string) and a meta object.
  *   logger.error('Could not save', error, 'NotesService', { noteId })
- * Production prints one JSON object per line. Development prints readable lines.
+ * Secrets in meta are redacted, and the request id is added automatically.
  */
 @Injectable()
-export class LoggerService implements NestLogger {
-	constructor(private readonly config: Configuration) {}
+export class LoggerService implements NestLogger, OnModuleDestroy {
+	private readonly app: winston.Logger
+	private readonly auditChannel: winston.Logger
+
+	constructor(protected readonly config: Configuration) {
+		this.app = winston.createLogger({ level: config.logLevel, transports: this.appTransports() })
+		this.auditChannel = winston.createLogger({ level: 'info', transports: this.auditTransports() })
+	}
 
 	debug(message: unknown, ...params: unknown[]) {
 		this.write('debug', message, params)
@@ -40,9 +53,65 @@ export class LoggerService implements NestLogger {
 		this.write('error', message, params)
 	}
 
-	private write(level: LogLevel, message: unknown, params: unknown[]) {
-		if (ORDER[level] < ORDER[this.config.logLevel]) return
+	/** Writes one line to the audit channel (the audit file, or the console when LOG_TO_FILE=false). */
+	audit(line: AuditLogLine) {
+		this.auditChannel.info({
+			message: `${line.action} ${line.entity} ${line.entityId}`,
+			channel: 'audit',
+			requestId: getRequestId(),
+			...(redact(line) as object),
+		})
+	}
 
+	onModuleDestroy() {
+		this.app.close()
+		this.auditChannel.close()
+	}
+
+	// Overridable, so a test can capture the output instead of writing files.
+	protected appTransports(): winston.transport[] {
+		const transports: winston.transport[] = [
+			new winston.transports.Console({ format: this.consoleFormat() }),
+		]
+
+		if (this.config.logToFile) {
+			transports.push(
+				this.rotatingFile('application', '30d'),
+				this.rotatingFile('error', '30d', 'error'),
+			)
+		}
+
+		return transports
+	}
+
+	protected auditTransports(): winston.transport[] {
+		// Without files the audit lines still reach the console, tagged channel=audit, for a log collector.
+		return this.config.logToFile
+			? [this.rotatingFile('audit', '90d')]
+			: [new winston.transports.Console({ format: winston.format.json() })]
+	}
+
+	private rotatingFile(name: string, keep: string, level?: string): winston.transport {
+		mkdirSync(this.config.logDir, { recursive: true })
+
+		return new winston.transports.DailyRotateFile({
+			dirname: this.config.logDir,
+			filename: `${name}-%DATE%.log`,
+			datePattern: 'YYYY-MM-DD',
+			maxFiles: keep,
+			maxSize: '20m',
+			level,
+			format: winston.format.json(),
+		})
+	}
+
+	private consoleFormat() {
+		return this.config.production
+			? winston.format.json()
+			: winston.format.printf(info => this.pretty(info as unknown as LogEntry))
+	}
+
+	private write(level: LogLevel, message: unknown, params: unknown[]) {
 		const { error, strings, meta } = this.sort(params)
 
 		// Nest calls error(message, stack, context). Our own calls pass just a context.
@@ -60,9 +129,12 @@ export class LoggerService implements NestLogger {
 			meta: meta ? redact(meta) : undefined,
 		}
 
-		const line = this.config.production ? JSON.stringify(entry) : this.pretty(entry)
+		this.app.log(level, entry.message, { ...entry, message: undefined, level: undefined })
 
-		;(level === 'error' ? process.stderr : process.stdout).write(`${line}\n`)
+		if (level === 'error' && this.config.sentry.enabled)
+			captureException(error ?? new Error(entry.message), {
+				extra: { context, requestId: entry.requestId },
+			})
 	}
 
 	private sort(params: unknown[]) {

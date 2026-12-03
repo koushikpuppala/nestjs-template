@@ -39,3 +39,9 @@ export type ApiResponse<T = unknown> = {
 	count?: number
 	pagination?: PaginationMeta
 }
+
+/** A known error with the status and message to answer it with. */
+export type HttpErrorInfo = {
+	status: number
+	message: string
+}

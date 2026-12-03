@@ -9,4 +9,6 @@ export type RequestContextData = {
 	requestId?: string
 	ip?: string
 	userAgent?: string
+	/** Who made the request, set by the guard. The audit log records it. */
+	actor?: string
 }

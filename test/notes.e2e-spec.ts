@@ -15,6 +15,7 @@ describe('Notes (e2e)', () => {
 	})
 
 	beforeEach(async () => {
+		await db.auditLog.deleteMany()
 		await db.note.deleteMany()
 	})
 

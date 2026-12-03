@@ -12,3 +12,4 @@ Dockerfile
 .dockerignore
 /storage
 src/generated
+logs

@@ -46,6 +46,9 @@ COPY --chmod=755 docker/entrypoint.sh /entrypoint.sh
 # Drop the base image's npm, which nothing runs
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
+# The folder LOG_DIR points at, writable by the app user (rotating log files). Set LOG_TO_FILE=false to skip files.
+RUN mkdir -p /app/logs && chown app:app /app/logs
+
 USER app
 
 EXPOSE 8080

@@ -1,10 +1,12 @@
 import { Controller, Get, VERSION_NEUTRAL } from '@nestjs/common'
+import { SkipThrottle } from '@nestjs/throttler'
 import { Message } from '../../common/decorators/message.decorator.js'
 import { Public } from '../../common/decorators/public.decorator.js'
 import { HealthService } from './health.service.js'
 
-/** Health checks live at /api/health, outside the /v1 prefix, and need no API key. */
+/** Health checks live at /api/health, outside the /v1 prefix, and need neither an API key nor a rate limit. */
 @Public()
+@SkipThrottle()
 @Controller({ path: 'health', version: VERSION_NEUTRAL })
 export class HealthController {
 	constructor(private readonly health: HealthService) {}

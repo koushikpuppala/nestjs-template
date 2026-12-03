@@ -6,14 +6,15 @@ The database layer for PostgreSQL: the schema (split into files), the migration 
 
 ## Key files
 
-| File                    | Owns                                                                    |
-| ----------------------- | ----------------------------------------------------------------------- |
-| schema.prisma           | the generator (where the client goes) and the datasource, nothing else  |
-| schema/<model>.prisma   | one model per file, named after it. `note.prisma` is the worked example |
-| migrations/             | the SQL history, one folder per change, plus `migration_lock.toml`      |
-| seed.ts                 | example data for an empty database                                      |
-| ../prisma.config.ts     | schema folder, migrations path, seed command and `DATABASE_URL`         |
-| ../src/generated/prisma | the generated client (gitignored, rebuilt by `pnpm db:generate`)        |
+| File                    | Owns                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| schema.prisma           | the generator (where the client goes) and the datasource, nothing else         |
+| schema/<model>.prisma   | one model per file, named after it. `note.prisma` is the worked example        |
+| migrations/             | the SQL history, one folder per change, plus `migration_lock.toml`             |
+| schema/auditLog.prisma  | the `AuditLog` model and `AuditAction` enum. Written only by `AuditLogService` |
+| seed.ts                 | example data for an empty database                                             |
+| ../prisma.config.ts     | schema folder, migrations path, seed command and `DATABASE_URL`                |
+| ../src/generated/prisma | the generated client (gitignored, rebuilt by `pnpm db:generate`)               |
 
 ## Commands
 
