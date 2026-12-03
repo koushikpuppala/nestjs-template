@@ -95,6 +95,10 @@ CI (`.github/workflows/test.yml`) runs lint, build and unit tests, API tests aga
 - `PORT` defaults to 8080 so the app does not clash with the Next.js template on 3000.
 - `pnpm test:e2e` uses the database in `DATABASE_URL` and empties the `notes` table. Do not point it at data you want to keep.
 
+## Context files
+
+- [src/common/AGENTS.md](src/common/AGENTS.md) (shared request plumbing: context, decorators, filters, guards, interceptors, logger, middlewares, service, storage, utils)
+
 ## NestJS
 
 This app's version of NestJS is likely newer than what you know. https://docs.nestjs.com/llms.txt indexes its documentation, with a markdown page per chapter.
