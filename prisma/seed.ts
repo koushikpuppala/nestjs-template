@@ -1,6 +1,13 @@
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '../src/generated/prisma/client.js'
 
+// tsx does not read .env by itself, so load it when it exists (local development).
+try {
+	process.loadEnvFile('.env')
+} catch {
+	// No .env file: use the environment as it is.
+}
+
 // Fills an empty database with a few example notes. Run it with `pnpm db:seed`.
 const main = async () => {
 	const databaseUrl = process.env.DATABASE_URL
