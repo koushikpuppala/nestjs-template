@@ -91,6 +91,7 @@ CI (`.github/workflows/test.yml`) runs lint, build and unit tests, API tests aga
 - Run `pnpm db:generate` after `pnpm install` and after every schema change. Build, tests and lint need the generated client in `src/generated`.
 - `prisma` and `@prisma/client` must stay on the same version. `prisma` is a dependency (not a dev dependency) because the Docker entrypoint runs `prisma migrate deploy`.
 - pnpm refuses releases younger than a day (`minimumReleaseAge`). Do not add `minimumReleaseAgeExclude` entries to get around it: wait a day or pin the previous version.
+- `pnpm-workspace.yaml` holds an `overrides` floor for a vulnerable transitive package (`effect`, pulled in by Prisma). Add an entry when `pnpm audit` flags a transitive package, and drop it once the parent depends on the fixed version.
 - `ioredis` is ESM only: `import { Redis } from 'ioredis'`, not a default import.
 - A list read from the cache is JSON, so its dates are strings. Clients get JSON either way.
 - `PORT` defaults to 8080 so the app does not clash with the Next.js template on 3000.
@@ -99,6 +100,7 @@ CI (`.github/workflows/test.yml`) runs lint, build and unit tests, API tests aga
 ## Context files
 
 - [src/common/AGENTS.md](src/common/AGENTS.md) (shared request plumbing: context, decorators, filters, guards, interceptors, logger, middlewares, service, storage, utils)
+- [prisma/AGENTS.md](prisma/AGENTS.md) (schema files, model conventions, migrations, seed and the generated client)
 
 ## NestJS
 
