@@ -10,7 +10,7 @@ WORKDIR /app
 FROM base AS tooling
 
 # Node 25+ no longer bundles Corepack, so install pnpm from npm at the packageManager version
-RUN npm install --global pnpm@12.23.0
+RUN npm install --global pnpm@12.26.0
 
 # Install and build
 FROM tooling AS builder

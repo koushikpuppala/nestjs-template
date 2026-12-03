@@ -18,6 +18,12 @@ pnpm test          # unit tests, *.spec.ts beside the code
 pnpm test:e2e      # test/*.e2e-spec.ts
 pnpm check         # biome check (lint and format)
 pnpm lint:fix
+
+# First time only
+cp .env.example .env
+
+# Docker image (listens on 8080)
+docker build -t nestjs-template . && docker run -p 8080:8080 nestjs-template
 ```
 
 CI (`.github/workflows/test.yml`) runs lint, build, unit tests, a Docker build, a dependency audit and a secret scan on every pull request. PR titles must follow Conventional Commits (`pr-title.yml`).
@@ -32,7 +38,7 @@ CI (`.github/workflows/test.yml`) runs lint, build, unit tests, a Docker build, 
 - Validate request bodies with DTO classes. Do not turn `useImportType` on in Biome: Nest dependency injection needs value imports.
 - Tests live beside the source (`*.spec.ts`); API level tests go in `test/`.
 - Secrets live in `.env*` files, never commit or print them. Add every setting to `.env.example`.
-- The Dockerfile builds with `pnpm@12.23.0`, which must stay equal to `packageManager`.
+- The Dockerfile builds with `pnpm@12.26.0`, which must stay equal to `packageManager`.
 
 # AGENTS.md
 

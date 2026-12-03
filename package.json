@@ -49,5 +49,5 @@
 	"repository": "https://github.com/koushikpuppala/nestjs-template.git",
 	"bugs": "https://github.com/koushikpuppala/nestjs-template/issues",
 	"homepage": "https://koushikpuppala.com",
-	"packageManager": "pnpm@12.23.0"
+	"packageManager": "pnpm@12.26.0"
 }
