@@ -21,7 +21,15 @@
 	},
 	"files": {
 		"ignoreUnknown": true,
-		"includes": ["**", "!node_modules", "!dist", "!coverage", "!src/generated", "!storage"]
+		"includes": [
+			"**",
+			"!node_modules",
+			"!dist",
+			"!coverage",
+			"!src/generated",
+			"!storage",
+			"!CHANGELOG.md"
+		]
 	},
 	"formatter": {
 		"enabled": true,
