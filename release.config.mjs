@@ -3,7 +3,7 @@
 //   feat: ...                          minor (1.2.0 to 1.3.0)
 //   fix: ... or perf: ...              patch (1.2.0 to 1.2.1)
 //   a "!" after the type, or a BREAKING CHANGE: footer     major (1.2.0 to 2.0.0)
-//   docs, chore, ci, test, refactor    no release
+//   docs, chore, ci, test, refactor, deps, docker    no release
 // It then updates CHANGELOG.md and the version in package.json, commits them, tags the commit and creates
 // a GitHub Release with the notes. Docs: https://semantic-release.gitbook.io
 export default {

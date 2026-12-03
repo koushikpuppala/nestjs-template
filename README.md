@@ -199,12 +199,12 @@ The image runs in production mode, so `API_KEY` is required and `ORIGIN` must no
 
 Releases are automatic. Every merge to `master` runs [semantic-release](https://semantic-release.gitbook.io), which reads the commit messages and picks the next version:
 
-| Commit or PR title                          | Release                |
-| ------------------------------------------- | ---------------------- |
-| `fix: ...` or `perf: ...`                   | patch (1.2.0 to 1.2.1) |
-| `feat: ...`                                 | minor (1.2.0 to 1.3.0) |
-| `feat!: ...` or a `BREAKING CHANGE:` footer | major (1.2.0 to 2.0.0) |
-| `docs`, `chore`, `ci`, `test`, `refactor`   | no release             |
+| Commit or PR title                                          | Release                                                        |
+| ----------------------------------------------------------- | -------------------------------------------------------------- |
+| `fix: ...` or `perf: ...`                                   | patch (1.2.0 to 1.2.1)                                         |
+| `feat: ...`                                                 | minor (1.2.0 to 1.3.0)                                         |
+| `feat!: ...` or a `BREAKING CHANGE:` footer                 | major (1.2.0 to 2.0.0)                                         |
+| `docs`, `chore`, `ci`, `test`, `refactor`, `deps`, `docker` | no release (`deps` and `docker` are the types Dependabot uses) |
 
 It then updates `CHANGELOG.md` and the version in `package.json`, tags the commit (`v1.2.0`) and creates a [GitHub Release](https://github.com/koushikpuppala/nestjs-template/releases) with the notes. Pull request titles must follow Conventional Commits (the `PR Title` check enforces it), so the title you write is the release note.
 
