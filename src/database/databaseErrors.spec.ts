@@ -1,4 +1,4 @@
-import { isDatabaseUnavailableError, isNotFoundError } from './database-errors.js'
+import { isDatabaseUnavailableError, isNotFoundError } from './databaseErrors.js'
 
 describe('database errors', () => {
 	it('recognises a missing row', () => {

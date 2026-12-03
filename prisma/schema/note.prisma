@@ -1,5 +1,5 @@
 // Example model. Copy this pattern for your own tables: one file per model in this folder, named after it
-// (user.prisma, project-gallery.prisma), then run `pnpm db:migrate:dev --name <change>`.
+// (user.prisma, projectGallery.prisma), then run `pnpm db:migrate:dev --name <change>`.
 //
 // Conventions: ids are uuid v7 stored as a real uuid column. The client uses camelCase names and the database
 // uses snake_case (`@map`). Indexes get an explicit name (`map`), so they never change when Prisma does.

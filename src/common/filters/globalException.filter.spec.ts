@@ -1,6 +1,6 @@
 import { type ArgumentsHost, BadRequestException, NotFoundException } from '@nestjs/common'
 import type { LoggerService } from '../logger/logger.service.js'
-import { GlobalExceptionFilter } from './global-exception.filter.js'
+import { GlobalExceptionFilter } from './globalException.filter.js'
 
 const catchWith = (exception: unknown) => {
 	const logger = { error: vi.fn(), warn: vi.fn() } as unknown as LoggerService

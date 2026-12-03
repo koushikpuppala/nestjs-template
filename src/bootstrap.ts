@@ -1,7 +1,7 @@
 import { type INestApplication, ValidationPipe, VersioningType } from '@nestjs/common'
 import helmet from 'helmet'
-import { RequestContextMiddleware } from './common/middlewares/request-context.middleware.js'
-import { RequestIdMiddleware } from './common/middlewares/request-id.middleware.js'
+import { RequestContextMiddleware } from './common/middlewares/requestContext.middleware.js'
+import { RequestIdMiddleware } from './common/middlewares/requestId.middleware.js'
 import { Configuration } from './config/configuration.js'
 
 /**

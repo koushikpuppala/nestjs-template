@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { parseTrustProxy } from '../common/utils/trust-proxy.js'
+import { parseTrustProxy } from '../common/utils/trustProxy.js'
 import type { LogLevel } from '../types/logger.js'
 
 const LOG_LEVELS: LogLevel[] = ['debug', 'info', 'warn', 'error']

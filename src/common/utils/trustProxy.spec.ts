@@ -1,4 +1,4 @@
-import { parseTrustProxy } from './trust-proxy.js'
+import { parseTrustProxy } from './trustProxy.js'
 
 describe('parseTrustProxy', () => {
 	it.each([

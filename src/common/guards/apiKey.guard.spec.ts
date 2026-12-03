@@ -1,7 +1,7 @@
 import { type ExecutionContext, UnauthorizedException } from '@nestjs/common'
 import type { Reflector } from '@nestjs/core'
 import type { Configuration } from '../../config/configuration.js'
-import { ApiKeyGuard } from './api-key.guard.js'
+import { ApiKeyGuard } from './apiKey.guard.js'
 
 const guardFor = (apiKey: string | undefined, isPublic = false) => {
 	const reflector = { getAllAndOverride: () => isPublic } as unknown as Reflector

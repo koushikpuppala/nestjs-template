@@ -9,13 +9,13 @@ Shared request plumbing that applies to every request: how a request gets an id,
 | File                                 | Owns                                                                                                      |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | common.module.ts                     | registers the filter, guard and interceptors app wide, and exports `PaginationService` and storage        |
-| context/request-context.ts           | `AsyncLocalStorage` holding the request id, so any code can read it with `getRequestId()`                 |
+| context/requestContext.ts            | `AsyncLocalStorage` holding the request id, so any code can read it with `getRequestId()`                 |
 | middlewares/                         | `RequestIdMiddleware` (id and start time) and `RequestContextMiddleware` (ip, user agent)                 |
 | decorators/                          | `@Message` sets the success message, `@Public` skips the API key guard, `@ReqContext` reads request facts |
-| guards/api-key.guard.ts              | example guard: checks `x-api-key` when `API_KEY` is set                                                   |
+| guards/apiKey.guard.ts               | example guard: checks `x-api-key` when `API_KEY` is set                                                   |
 | interceptors/response.interceptor.ts | wraps every result in the standard response body                                                          |
 | interceptors/logger.interceptor.ts   | logs one line per successful request                                                                      |
-| filters/global-exception.filter.ts   | turns every error into the same body with `error: true`                                                   |
+| filters/globalException.filter.ts    | turns every error into the same body with `error: true`                                                   |
 | logger/logger.service.ts             | the one logger, also used for Nest's own messages                                                         |
 | service/pagination.service.ts        | `resolve` (page to skip and take) and `build` (rows to `Paginated<T>`)                                    |
 | storage/storage.service.ts           | example file storage on local disk under `STORAGE_DIR`                                                    |

@@ -43,7 +43,14 @@
 				"noNamespaceImport": "error"
 			},
 			"style": {
-				"useImportType": "off"
+				"useImportType": "off",
+				"useFilenamingConvention": {
+					"level": "error",
+					"options": {
+						"strictCase": false,
+						"filenameCases": ["camelCase"]
+					}
+				}
 			}
 		}
 	},
@@ -65,5 +72,17 @@
 				"organizeImports": "off"
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["**/*.e2e-spec.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useFilenamingConvention": "off"
+					}
+				}
+			}
+		}
+	]
 }

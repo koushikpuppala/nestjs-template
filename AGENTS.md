@@ -51,6 +51,7 @@ CI runs lint, build, unit and API tests, a Docker build, a dependency audit and 
 ## Rules
 
 - Biome formats: tabs, single quotes, no semicolons, 100 columns, trailing commas. Run `pnpm check` before committing.
+- File names are camelCase, with the Nest suffix after a dot (`apiKey.guard.ts`, `createNote.dto.ts`, `requestContext.ts`). Biome enforces it (`useFilenamingConvention`); the `.e2e-spec.ts` test suffix is exempt.
 - Never use `any`. Prefer small single purpose modules and classes (SOLID).
 - Use arrow functions (`const x = () => {}`), not the `function` keyword (Biome plugin `no-function-declaration`). Class methods are fine.
 - Declare shared types in `src/types` and import them with `import type` (Biome plugin `no-local-type-declaration`; exempt: tests, `src/types`, generated code). DTO classes are fine where they are.
