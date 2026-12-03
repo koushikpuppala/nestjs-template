@@ -10,3 +10,5 @@ coverage
 *.tsbuildinfo
 Dockerfile
 .dockerignore
+storage
+src/generated

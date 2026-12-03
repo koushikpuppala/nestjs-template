@@ -58,6 +58,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma client
+        run: pnpm db:generate
+
       - name: Lint
         run: pnpm lint
 
@@ -66,6 +69,40 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+
+  integration:
+    name: API tests (PostgreSQL and Redis)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app
+      REDIS_URL: redis://localhost:6379
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+
+      - name: Start PostgreSQL and Redis
+        run: docker compose up -d --wait
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client and apply migrations
+        run: pnpm db:generate && pnpm db:migrate:deploy
+
+      - name: API tests
+        run: pnpm test:e2e
 
   docker:
     name: Docker image builds

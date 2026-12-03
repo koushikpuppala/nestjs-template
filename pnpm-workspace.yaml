@@ -1,2 +1,11 @@
 # Version prefix for installed packages (~ takes patch updates only)
 savePrefix: "~"
+
+# Packages allowed to run install scripts. Everything else stays blocked.
+permissions:
+  "@prisma/engines":
+    build: true
+  esbuild:
+    build: true
+  prisma:
+    build: true

@@ -16,14 +16,14 @@ RUN npm install --global pnpm@12.26.0
 FROM tooling AS builder
 
 # Copy only the manifests first, so the install layer is cached until a dependency changes
-COPY package.json pnpm-lock.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN pnpm install --frozen-lockfile
 
-# Copy the source and build
+# Copy the source, generate the Prisma client (it is not committed) and build
 COPY . .
-RUN pnpm build
+RUN pnpm db:generate && pnpm build
 
-# Drop build and test tooling
+# Drop build and test tooling. prisma stays: it is a dependency because the entrypoint runs migrations
 RUN pnpm prune --prod --ignore-scripts
 
 # Final stage holds neither pnpm nor the build tools
@@ -38,6 +38,10 @@ RUN addgroup --system --gid 1001 app && adduser --system --uid 1001 app --ingrou
 COPY --from=builder --chown=app:app /app/package.json ./package.json
 COPY --from=builder --chown=app:app /app/node_modules ./node_modules
 COPY --from=builder --chown=app:app /app/dist ./dist
+# The schema, migrations and config that `prisma migrate deploy` reads
+COPY --from=builder --chown=app:app /app/prisma ./prisma
+COPY --from=builder --chown=app:app /app/prisma.config.ts ./prisma.config.ts
+COPY --chmod=755 docker/entrypoint.sh /entrypoint.sh
 
 # Drop the base image's npm, which nothing runs
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
@@ -46,9 +50,9 @@ USER app
 
 EXPOSE 8080
 
-# Mark the container unhealthy when the API stops answering
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+# Mark the container unhealthy when the API stops answering (start-period covers the migrations)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
   CMD curl -fsS http://127.0.0.1:${PORT}/api/health || exit 1
 
-ENTRYPOINT ["/sbin/tini", "--"]
+ENTRYPOINT ["/sbin/tini", "--", "/entrypoint.sh"]
 CMD ["node", "dist/main.js"]
