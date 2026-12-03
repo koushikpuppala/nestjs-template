@@ -20,7 +20,15 @@ updates:
       testing:
         patterns: ["vitest", "@vitest/*", "@testing-library/*", "supertest"]
       tooling:
-        patterns: ["@biomejs/*", "typescript", "@swc/*", "unplugin-swc"]
+        patterns:
+          [
+            "@biomejs/*",
+            "semantic-release",
+            "@semantic-release/*",
+            "typescript",
+            "@swc/*",
+            "unplugin-swc",
+          ]
 
   # Track GitHub Actions workflow updates
   - package-ecosystem: "github-actions"

@@ -61,6 +61,7 @@ CI runs lint, build, unit and API tests, a Docker build, a dependency audit and 
 - Schema, migrations and the generated client follow `prisma/AGENTS.md`.
 - Tests live beside the source (`*.spec.ts`), API tests in `test/`. Secrets live in `.env*` files, never commit or print them.
 - The Dockerfile installs `pnpm@12.26.0`, which must stay equal to `packageManager`.
+- Commit messages and PR titles follow Conventional Commits, because they decide the next release (`release.config.mjs`). Never edit `CHANGELOG.md` or the `package.json` version by hand: the release commit owns them.
 
 ## Gotchas
 
@@ -68,6 +69,7 @@ CI runs lint, build, unit and API tests, a Docker build, a dependency audit and 
 - `pnpm-workspace.yaml` holds an `overrides` floor for a vulnerable transitive package (`effect`, pulled in by Prisma). Add an entry when `pnpm audit` flags a transitive package, and drop it once the parent depends on the fixed version.
 - `ioredis` is ESM only: `import { Redis } from 'ioredis'`, not a default import.
 - `pnpm test:e2e` empties the `notes` table in the database `DATABASE_URL` points at.
+- On every merge to `master`, `.github/workflows/release.yml` runs semantic-release, which pushes a `chore(release): x.y.z [skip ci]` commit and tags it. Pull before you start work, and keep `master` open to pushes from `github-actions[bot]`. The job only runs in `koushikpuppala/nestjs-template`.
 
 ## Context files
 
