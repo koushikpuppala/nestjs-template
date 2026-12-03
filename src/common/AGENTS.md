@@ -21,6 +21,15 @@ Shared request plumbing that applies to every request: how a request gets an id,
 | storage/storage.service.ts           | example file storage on local disk under `STORAGE_DIR`                                                    |
 | utils/                               | `redact` (hides secrets in logs) and `parseTrustProxy`                                                    |
 
+## Request flow
+
+1. Middlewares give the request an id and store request facts (`RequestIdMiddleware`, `RequestContextMiddleware`), then helmet and CORS.
+2. `ApiKeyGuard` checks `x-api-key` when `API_KEY` is set. `@Public()` skips it.
+3. `ValidationPipe` checks the body and query against the DTO class. Unknown fields are rejected.
+4. The controller calls the service. The service uses `DatabaseService` (Prisma) and `CacheService` (Redis).
+5. `ResponseInterceptor` wraps the result as `{ message, statusCode, timestamp, endpoint, requestId, result, count, pagination }`. `LoggerInterceptor` logs one line.
+6. If anything throws, `GlobalExceptionFilter` answers with the same shape and `error: true`.
+
 ## Conventions
 
 - Global pieces register in `common.module.ts` with `APP_FILTER`, `APP_GUARD` and `APP_INTERCEPTOR`, so they can inject services. Middlewares are the exception: `bootstrap.ts` adds them with `app.use(new X().use)`, so a middleware's `use` must not rely on `this`.
