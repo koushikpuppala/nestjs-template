@@ -37,4 +37,4 @@ yarn-error.log*
 src/generated
 
 # Files saved by the local storage example
-storage
+/storage
