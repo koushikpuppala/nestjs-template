@@ -1,3 +1,9 @@
+# [1.1.0](https://github.com/koushikpuppala/nestjs-template/compare/v1.0.0...v1.1.0) (2026-12-03)
+
+### Features
+
+* add Winston logging, an audit log and security hardening ([0b695ca](https://github.com/koushikpuppala/nestjs-template/commit/0b695ca03163e6eb112cda2ec9b7a3123381a6a6))
+
 # 1.0.0 (2026-12-03)
 
 ### Bug Fixes
