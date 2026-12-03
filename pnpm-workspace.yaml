@@ -1,0 +1,2 @@
+# Version prefix for installed packages (~ takes patch updates only)
+savePrefix: "~"
