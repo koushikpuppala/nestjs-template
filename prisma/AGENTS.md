@@ -29,7 +29,7 @@ pnpm db:format                            # format the schema files
 
 ## Conventions
 
-- One model per file in `schema/`, named in kebab case after the model (`project-gallery.prisma`). Keep `schema.prisma` to the generator and datasource.
+- One model per file in `schema/`, named in camelCase after the model (`projectGallery.prisma`). Keep `schema.prisma` to the generator and datasource.
 - Every model follows `note.prisma`: a `uuid(7)` id stored as `@db.Uuid`, camelCase fields mapped to snake_case columns with `@map`, a plural table name with `@@map`, and named indexes (`map: "<model>_<columns>_index"`).
 - Change the schema, then run `pnpm db:migrate:dev --name <what_changed>`, and commit the new migration folder together with the schema change.
 - Never edit a migration that has been applied, and never edit `src/generated`.

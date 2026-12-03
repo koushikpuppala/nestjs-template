@@ -10,9 +10,9 @@ import {
 	Query,
 } from '@nestjs/common'
 import { Message } from '../../common/decorators/message.decorator.js'
-import { CreateNoteDto } from './dto/create-note.dto.js'
-import { ListNotesQueryDto } from './dto/list-notes-query.dto.js'
-import { UpdateNoteDto } from './dto/update-note.dto.js'
+import { CreateNoteDto } from './dto/createNote.dto.js'
+import { ListNotesQueryDto } from './dto/listNotesQuery.dto.js'
+import { UpdateNoteDto } from './dto/updateNote.dto.js'
 import { NotesService } from './notes.service.js'
 
 /** The HTTP layer: read the request, call the service, return data. Routes are under /api/v1/notes. */

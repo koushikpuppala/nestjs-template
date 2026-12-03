@@ -1,7 +1,7 @@
 import { Injectable, type LoggerService as NestLogger } from '@nestjs/common'
 import { Configuration } from '../../config/configuration.js'
 import type { LogEntry, LogLevel } from '../../types/logger.js'
-import { getRequestId } from '../context/request-context.js'
+import { getRequestId } from '../context/requestContext.js'
 import { redact } from '../utils/redact.js'
 
 const ORDER: Record<LogLevel, number> = { debug: 0, info: 1, warn: 2, error: 3 }

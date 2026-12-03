@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { PaginationService } from '../../common/service/pagination.service.js'
 import { DatabaseService } from '../../database/database.service.js'
-import { isNotFoundError } from '../../database/database-errors.js'
+import { isNotFoundError } from '../../database/databaseErrors.js'
 import type { Note, Prisma } from '../../generated/prisma/client.js'
 import { CacheService } from '../../redis/cache.service.js'
 import type { Paginated } from '../../types/api.js'
-import type { CreateNoteDto } from './dto/create-note.dto.js'
-import type { ListNotesQueryDto } from './dto/list-notes-query.dto.js'
-import type { UpdateNoteDto } from './dto/update-note.dto.js'
+import type { CreateNoteDto } from './dto/createNote.dto.js'
+import type { ListNotesQueryDto } from './dto/listNotesQuery.dto.js'
+import type { UpdateNoteDto } from './dto/updateNote.dto.js'
 
 const CACHE_NAMESPACE = 'notes'
 const LIST_TTL_SECONDS = 60

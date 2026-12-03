@@ -6,7 +6,7 @@ import {
 	HttpStatus,
 } from '@nestjs/common'
 import type { Request, Response } from 'express'
-import { isDatabaseUnavailableError } from '../../database/database-errors.js'
+import { isDatabaseUnavailableError } from '../../database/databaseErrors.js'
 import type { ApiResponse } from '../../types/api.js'
 import { LoggerService } from '../logger/logger.service.js'
 
